@@ -134,6 +134,7 @@ async function checkOnline(){
 }
 
 // ======================= scène 3D =======================
+{ const t=document.createElement('canvas'); if(!(t.getContext('webgl')||t.getContext('experimental-webgl'))){ $('empty').innerHTML='<h1>3D indisponible</h1><p>Ce navigateur n’a pas WebGL activé, nécessaire pour afficher le relief en 3D. Essayez Chrome, Firefox, Edge ou Safari à jour, et vérifiez que l’accélération matérielle est activée dans les paramètres.</p>'; $('status').textContent='WebGL indisponible.'; throw new Error('WebGL indisponible'); } }
 const renderer = new THREE.WebGLRenderer({canvas:$('c'), antialias:true, preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputEncoding = THREE.sRGBEncoding;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d141c); scene.fog = new THREE.Fog(0x0d141c, 80, 260);
@@ -313,11 +314,11 @@ async function fetchElevation(bbox, nx, ny){
   fillNoData(a); return {h:a, src:'Terrarium (AWS, SRTM)'};
 }
 function fillNoData(a){ let s=0,c=0; for(const v of a) if(v>-500&&v<9000){s+=v;c++;} const m=c?s/c:0; for(let i=0;i<a.length;i++) if(!(a[i]>-500&&a[i]<9000)) a[i]=m; }
-const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 async function fetchOSM(bbox, withBuildings){
   const [w,s,e,n]=bbox, bb=`${s},${w},${n},${e}`;
   const q=`[out:json][timeout:60];(way["waterway"~"^(river|stream|canal|brook|ditch|drain)$"](${bb});way["natural"="water"](${bb});way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|motorway_link|trunk_link|primary_link)$"](${bb});way["landuse"~"^(forest|residential|industrial|commercial|retail|farmland|meadow|grass|vineyard|orchard|quarry)$"](${bb});way["natural"~"^(wood|scrub|heath|grassland)$"](${bb});${withBuildings?`way["building"](${bb});`:''});out geom;`;
-  for(const ep of OVERPASS){ try{ const r=await fetchT(ep,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},90000); if(r.ok) return await r.json(); }catch(e){} }
+  for(const ep of OVERPASS){ try{ status('Couches OpenStreetMap : serveur '+(OVERPASS.indexOf(ep)+1)+'/'+OVERPASS.length+'…'); const r=await fetchT(ep,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},60000); if(!r.ok) continue; const j=await r.json(); if(j && Array.isArray(j.elements)) return j; }catch(e){} }
   throw new Error('Overpass');
 }
 

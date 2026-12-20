@@ -2,7 +2,7 @@
 
 **Visualiser un territoire français en 3D, couche par couche : relief, eau, occupation du sol, routes, bâti et limites.**
 
-👉 **[Ouvrir l'Atlas 3D](https://VOTRE-PSEUDO.github.io/atlas-3d/)** · 🎬 [Vidéo de démonstration](Saint-Chamond_3D_simulation_eau.mp4)
+👉 **[Ouvrir l'Atlas 3D](https://moustaphaadiop2001-prog.github.io/atlas-3d/)** · 🎬 [Vidéo de démonstration](Saint-Chamond_3D_simulation_eau.mp4)
 
 ![Aperçu de l'Atlas 3D](apercu.png)
 
@@ -54,4 +54,4 @@ L'outil tient dans un seul fichier, `index.html`. Ouvrez-le dans un navigateur r
 
 Conçu et piloté par **Mouhamadou Moustapha Diop** à partir de son travail SIG sous QGIS : choix des données, des couches, de la méthode et des analyses. Le code a été développé avec l'aide de Claude, assistant d'IA d'Anthropic.
 
-📄 [Rapport SIG : risques et vulnérabilités à Saint-Chamond](Rapport_SIG_Saint-Chamond.pdf) · 💼 [LinkedIn](https://www.linkedin.com/in/VOTRE-PROFIL)
+📄 [Rapport SIG : risques et vulnérabilités à Saint-Chamond](Rapport_SIG_Saint-Chamond.pdf)
