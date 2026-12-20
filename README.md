@@ -44,7 +44,7 @@ Les coordonnées sont traitées en WGS84 (EPSG:4326). Les fichiers importés en 
 - **La simulation d'eau est une illustration.** Elle remplit toutes les zones situées sous une altitude donnée, sans débit, sans durée de crue ni ouvrages hydrauliques. Ce n'est ni une modélisation hydraulique ni une carte d'aléa. Le zonage réglementaire (PPRI) est disponible sur Géorisques.
 - Dans l'exemple de Saint-Chamond, les altitudes sont déduites des couleurs de ma carte du bassin versant. Elles sont donc approximatives.
 - La complétude des couches OpenStreetMap varie selon les communes.
-- Le bâti n'est chargé que pour des emprises de moins de 220 km², dans la limite de 20 000 bâtiments. Les hauteurs sont exagérées pour rester lisibles.
+- Le bâti n’est chargé que pour des emprises de moins de 220 km². Au-delà de 20 000 bâtiments, seuls les plus grands sont affichés. Les hauteurs sont exagérées (réglables) pour rester lisibles.
 
 ## Utilisation
 

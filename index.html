@@ -148,7 +148,7 @@ camera.position.set(0,30,30); controls.target.set(0,0,0);
 addEventListener('wheel', e=>{ controls.enableZoom = e.ctrlKey||e.metaKey; }, {capture:true,passive:true});
 
 // ======================= état =======================
-const W = { place:null, grid:null, zex:2, explode:0, layers:[], meshes:{}, water:null, clip:true, relief:'hypso', autorot:false };
+const W = { bldK:2, place:null, grid:null, zex:2, explode:0, layers:[], meshes:{}, water:null, clip:true, relief:'hypso', autorot:false };
 // place: {name, sub, info:{}, bbox:[w,s,e,n], lon0, lat0, poly:[[ [lon,lat]... ]...] (anneaux extérieurs), kind:'commune'|'lieu'|'import'|'demo'}
 // grid : {nx, ny, h:Float32Array (m), mask:Uint8Array, hmin, hmax, wkm, hkm}
 
@@ -195,6 +195,7 @@ $('sys').addEventListener('input', e=>{ if(e.target.dataset.a!=='op') return; co
 function bindExtras(){
   const s=$('reliefMode'); if(s){ s.value=W.relief; s.onchange=()=>setReliefMode(s.value); }
   const c=$('clipChk'); if(c){ c.checked=W.clip; c.onchange=()=>{ W.clip=c.checked; applyClip(); }; }
+  const bk=$('bldK'); if(bk){ bk.oninput=()=>{ W.bldK=+bk.value; $('vBk').textContent=String(W.bldK).replace('.',','); updateBuildingsZ(); }; }
   const w=$('waterR'); if(w && W.grid){ w.min=Math.floor(W.grid.hmin); w.max=Math.ceil(W.grid.hmin+(W.grid.hmax-W.grid.hmin)*0.6); w.value=W.waterLevel??W.grid.hmin; w.oninput=()=>{ W.waterLevel=+w.value; }; }
 }
 
@@ -413,7 +414,14 @@ function lineKm(ll){ let d=0; for(let i=1;i<ll.length;i++){ const [a,b]=toXZ(...
 function finishDrape(id,cv,order,features,sub){ const L=layer(id); if(!L) return; L.loading=false; L.sub=sub+' · OSM'; L.order=order; L.features=features; L.mesh=drapeMesh(canvasTex(cv),order); }
 function buildBuildings(list){
   const L=layer('bati'); if(!L) return; const geos=[]; const MAX=20000; const feats=[];
-  for(const w of list.slice(0,MAX)){
+  // dans la commune seulement (si limite), puis les plus grands en premier : couverture homogène du territoire
+  const P=W.place.poly&&W.place.poly[0]&&W.place.poly[0].length>2 ? W.place.poly : null;
+  const ringArea=ll=>{ let a=0; for(let i=0,j=ll.length-1;i<ll.length;j=i++) a+=(ll[j][0]+ll[i][0])*(ll[j][1]-ll[i][1]); return Math.abs(a); };
+  let cand=list.map(w=>{ let cx=0,cy=0; for(const [x,y] of w.ll){cx+=x;cy+=y;} cx/=w.ll.length; cy/=w.ll.length; return {w,cx,cy}; });
+  if(P) cand=cand.filter(c=>P.some(r=>pointInRing(c.cx,c.cy,r)));
+  const total=cand.length; if(cand.length>MAX){ cand.forEach(c=>c.a=ringArea(c.w.ll)); cand.sort((a,b)=>b.a-a.a); cand=cand.slice(0,MAX); }
+  L.total=total;
+  for(const {w} of cand){
     const t=w.tags; let h=parseFloat(t.height)||((parseFloat(t['building:levels'])||0)*3)||8; h=Math.min(h,150);
     const pts=w.ll.map(p=>toXZ(...p)); if(pts.length<4) continue;
     const shape=new THREE.Shape(pts.map(([x,z])=>new THREE.Vector2(x,-z)));
@@ -429,12 +437,13 @@ function buildBuildings(list){
   merged.userData.z0 = Float32Array.from(merged.attributes.position.array.filter((_,i)=>i%3===1)); // 0 (sol) ou 1 (toit)
   const m=new THREE.MeshLambertMaterial({color:0xe2dbcf, transparent:true});
   const mesh=new THREE.Mesh(merged,m); mesh.renderOrder=4; scene.add(mesh);
-  L.mesh=mesh; L.features=feats; L.loading=false; L.order=4; L.sub=`${fmt(feats.length)} bâtiments · hauteurs ×4 · OSM`; W.place.info['Bâtiments (OSM)']=fmt(feats.length);
+  L.mesh=mesh; L.features=feats; L.loading=false; L.order=4; L.sub = L.total>feats.length ? `${fmt(feats.length)} plus grands bâtiments sur ${fmt(L.total)} · OSM` : `${fmt(feats.length)} bâtiments · OSM`;
+  L.extra=`<label class="note">Hauteur du bâti ×<b id="vBk">${String(W.bldK).replace('.',',')}</b> <input type="range" id="bldK" min="1" max="6" step="0.5" value="${W.bldK}"></label><div class="note">Exagération appliquée en plus de celle du relief, pour la lisibilité.</div>`; W.place.info['Bâtiments (OSM)']= L.total>feats.length ? `${fmt(L.total)} (${fmt(feats.length)} affichés)` : fmt(feats.length);
   updateBuildingsZ();
 }
 function updateBuildingsZ(){
   const L=layer('bati'); if(!L||!L.mesh) return; const g=L.mesh.geometry, p=g.attributes.position, z0=g.userData.z0, bh=g.attributes.bh.array, bb=g.attributes.bbase.array;
-  for(let i=0;i<p.count;i++) p.setY(i, yOf(bb[i]) - 0.004 + z0[i]*(bh[i]/1000*W.zex*4+0.004));
+  for(let i=0;i<p.count;i++) p.setY(i, yOf(bb[i]) - 0.004 + z0[i]*(bh[i]/1000*W.zex*W.bldK+0.004));
   p.needsUpdate=true; g.computeVertexNormals(); g.computeBoundingSphere();
 }
 
