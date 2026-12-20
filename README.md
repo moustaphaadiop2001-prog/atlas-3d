@@ -54,4 +54,4 @@ L'outil tient dans un seul fichier, `index.html`. Ouvrez-le dans un navigateur r
 
 Conçu et piloté par **Mouhamadou Moustapha Diop** à partir de son travail SIG sous QGIS : choix des données, des couches, de la méthode et des analyses. Le code a été développé avec l'aide de Claude, assistant d'IA d'Anthropic.
 
-📄 [Rapport SIG : risques et vulnérabilités à Saint-Chamond](Rapport_SIG_Saint-Chamond.pdf)
+📄 [Rapport SIG : risques et vulnérabilités à Saint-Chamond](Rapport_SIG_Saint-Chamond.pdf) · 💼 [LinkedIn](https://www.linkedin.com/in/moustapha-diop-851a0a228/)
